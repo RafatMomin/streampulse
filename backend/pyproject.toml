@@ -47,6 +47,11 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
 
+[tool.ruff.lint.isort]
+# simulator/ and scripts/ live next to backend/ in the repo but inside /app in the container;
+# declare them first-party so import order is the same in both places.
+known-first-party = ["app", "simulator", "scripts"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
