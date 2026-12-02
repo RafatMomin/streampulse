@@ -20,6 +20,10 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 DOCS_DIR = ROOT_DIR / "docs"
 IMAGES_DIR = DOCS_DIR / "images"
 
+REPORT_VIEWERS = 120
+REPORT_DURATION_SECONDS = 120
+REPORT_SETTLE_SECONDS = 90
+
 SCENARIOS = [
     "baseline",
     "cdn_b_degradation",
@@ -278,15 +282,17 @@ async def main_async(run_sims: bool) -> None:
         for scen in SCENARIOS:
             res = await run_simulation(
                 scenario_name=scen,
-                viewers=60,
-                duration=20,
-                ramp_up=3,
+                viewers=REPORT_VIEWERS,
+                duration=REPORT_DURATION_SECONDS,
+                ramp_up=10,
                 api_url="http://api:8000",
                 api_key="sp_ingest_dev_key_change_me",
                 ground_truth_out=str(DOCS_DIR / f"ground_truth_{scen}.json"),
             )
             scenario_runs.append(res)
-        await asyncio.sleep(5)
+        # Sessions are finalized by the worker after they end, and alert rules need
+        # `for_evaluations` consecutive breaches (evaluated every 30 s): give them time.
+        await asyncio.sleep(REPORT_SETTLE_SECONDS)
 
     data = await fetch_report_data(since)
     generate_plots(data)

@@ -1,0 +1,10 @@
+{
+  "scenario": "baseline",
+  "viewers": 120,
+  "duration_seconds": 120,
+  "started_at": "2026-12-02T15:21:55.620040+00:00",
+  "ended_at": "2026-12-02T15:23:55.694303+00:00",
+  "sent_events": 3068,
+  "failed_batches": 0,
+  "injected_faults": []
+}

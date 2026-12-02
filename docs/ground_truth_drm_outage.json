@@ -1,0 +1,18 @@
+{
+  "scenario": "drm_outage",
+  "viewers": 120,
+  "duration_seconds": 120,
+  "started_at": "2026-12-02T15:27:55.869901+00:00",
+  "ended_at": "2026-12-02T15:29:55.947021+00:00",
+  "sent_events": 2914,
+  "failed_batches": 0,
+  "injected_faults": [
+    {
+      "id": "drm-license-outage",
+      "match": {},
+      "start_sec": 22.5,
+      "end_sec": 82.5,
+      "error_code": "DRM_LICENSE_FAIL"
+    }
+  ]
+}

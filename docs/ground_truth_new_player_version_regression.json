@@ -1,0 +1,20 @@
+{
+  "scenario": "new_player_version_regression",
+  "viewers": 120,
+  "duration_seconds": 120,
+  "started_at": "2026-12-02T15:29:55.951607+00:00",
+  "ended_at": "2026-12-02T15:31:56.075019+00:00",
+  "sent_events": 3066,
+  "failed_batches": 0,
+  "injected_faults": [
+    {
+      "id": "player-240-decode-regression",
+      "match": {
+        "player_version": "2.4.0"
+      },
+      "start_sec": 22.5,
+      "end_sec": 90.0,
+      "error_code": "MEDIA_DECODE_ERR"
+    }
+  ]
+}
