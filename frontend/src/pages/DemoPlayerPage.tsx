@@ -4,12 +4,43 @@ import { Info } from "lucide-react";
 import { StreamPulseSDK } from "../../../packages/player-sdk/src/index";
 import { API_BASE_URL, INGEST_API_KEY } from "../api/client";
 
-const TEST_STREAM_URL = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+/**
+ * Public HLS test streams of well-known open films (Creative Commons, free to stream) plus
+ * Apple's reference stream. All are served with CORS so the browser can play them directly.
+ */
+export const CATALOG = [
+  {
+    id: "big-buck-bunny",
+    title: "Big Buck Bunny",
+    meta: "Blender Foundation · 2008 · CC BY 3.0",
+    url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+  },
+  {
+    id: "tears-of-steel",
+    title: "Tears of Steel",
+    meta: "Blender Foundation · 2012 · CC BY 3.0",
+    url: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+  },
+  {
+    id: "elephants-dream",
+    title: "Elephants Dream",
+    meta: "Blender Foundation · 2006 · CC BY 2.5",
+    url: "https://cdn.theoplayer.com/video/elephants-dream/playlist.m3u8",
+  },
+  {
+    id: "apple-bipbop",
+    title: "Apple BipBop (reference)",
+    meta: "Apple HLS reference stream · fMP4",
+    url: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+  },
+] as const;
 
 export function DemoPlayerPage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [sessionId, setSessionId] = useState<string>("");
   const [logs, setLogs] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = useState<string>(CATALOG[0].id);
+  const selected = CATALOG.find((c) => c.id === selectedId) ?? CATALOG[0];
 
   useEffect(() => {
     const video = videoRef.current;
@@ -23,7 +54,7 @@ export function DemoPlayerPage() {
       endpointUrl: API_BASE_URL,
       apiKey: INGEST_API_KEY,
       viewerId: "demo-browser-viewer",
-      videoId: "mux-big-buck-bunny",
+      videoId: selected.id,
       context: {
         device_type: "desktop",
         player_name: "hls.js",
@@ -44,7 +75,7 @@ export function DemoPlayerPage() {
     let hls: Hls | null = null;
     if (Hls.isSupported()) {
       hls = new Hls();
-      hls.loadSource(TEST_STREAM_URL);
+      hls.loadSource(selected.url);
       hls.attachMedia(video);
       let prevBitrate = 0;
       hls.on(Hls.Events.LEVEL_SWITCHED, (_event, data) => {
@@ -72,14 +103,16 @@ export function DemoPlayerPage() {
         appendLog(`HLS error (fatal=${data.fatal}): ${data.details}`);
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = TEST_STREAM_URL;
+      video.src = selected.url;
     }
+
+    appendLog(`Loaded "${selected.title}"`);
 
     return () => {
       detachVideo();
       hls?.destroy();
     };
-  }, []);
+  }, [selected]);
 
   return (
     <div className="space-y-6">
@@ -100,6 +133,26 @@ export function DemoPlayerPage() {
           in the Live Overview and Sessions timeline (<span className="font-mono">{sessionId}</span>
           ).
         </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Choose a film">
+        {CATALOG.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="radio"
+            aria-checked={c.id === selectedId}
+            onClick={() => setSelectedId(c.id)}
+            className={`rounded-lg border px-3 py-2 text-left text-xs transition ${
+              c.id === selectedId
+                ? "border-sky-500 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-400"
+            }`}
+          >
+            <div className="font-semibold">{c.title}</div>
+            <div className="text-[10px] opacity-70">{c.meta}</div>
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
