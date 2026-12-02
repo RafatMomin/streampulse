@@ -1,0 +1,9 @@
+name: baseline
+description: Healthy steady-state streaming traffic across all CDNs and regions.
+default_viewers: 300
+default_duration_seconds: 180
+ramp_up_seconds: 15
+ebvs_probability: 0.012
+pause_probability_per_min: 0.04
+seek_probability_per_min: 0.03
+faults: []

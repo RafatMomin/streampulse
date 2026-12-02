@@ -1,0 +1,20 @@
+name: peak_traffic
+description: High-concurrency live event surge with mild edge latency increase.
+default_viewers: 1200
+default_duration_seconds: 240
+ramp_up_seconds: 20
+ebvs_probability: 0.018
+pause_probability_per_min: 0.03
+seek_probability_per_min: 0.02
+faults:
+  - id: peak-edge-latency
+    start_sec: 60
+    end_sec: 180
+    match: {}
+    bandwidth_multiplier: 0.75
+    extra_startup_ms: 900
+    stall_probability_boost: 0.02
+    error_rate_per_min: 0.005
+    error_code: NET_TIMEOUT
+    error_http_status: 504
+    fatal_probability: 0.1

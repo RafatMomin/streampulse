@@ -1,0 +1,21 @@
+name: new_player_version_regression
+description: Player version 2.4.0 introduces media decode errors after startup.
+default_viewers: 350
+default_duration_seconds: 240
+ramp_up_seconds: 15
+ebvs_probability: 0.015
+pause_probability_per_min: 0.04
+seek_probability_per_min: 0.03
+faults:
+  - id: player-240-decode-regression
+    start_sec: 45
+    end_sec: 180
+    match:
+      player_version: "2.4.0"
+    bandwidth_multiplier: 0.95
+    extra_startup_ms: 200
+    stall_probability_boost: 0.04
+    error_rate_per_min: 0.30
+    error_code: MEDIA_DECODE_ERR
+    error_http_status: null
+    fatal_probability: 0.70
