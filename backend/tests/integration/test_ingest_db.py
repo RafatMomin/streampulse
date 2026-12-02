@@ -16,7 +16,7 @@ from app.db.session import get_db
 from app.main import app
 
 
-@pytest_asyncio.fixture(scope="module")
+@pytest_asyncio.fixture(scope="module", loop_scope="module")
 async def pg_engine() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     """Start a TimescaleDB container and initialize schema."""
     with PostgresContainer("timescale/timescaledb:latest-pg16") as pg:
@@ -39,7 +39,7 @@ async def pg_engine() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
         await engine.dispose()
 
 
-@pytest.mark.asyncio
+@pytest.mark.asyncio(loop_scope="module")
 async def test_batch_ingest_idempotent_and_out_of_order(
     pg_engine: async_sessionmaker[AsyncSession],
 ) -> None:

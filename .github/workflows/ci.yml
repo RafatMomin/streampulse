@@ -27,8 +27,8 @@ jobs:
         run: ruff check app tests
       - name: Typecheck (mypy)
         run: mypy app
-      - name: Unit tests (pytest)
-        run: pytest tests/unit -v
+      - name: Tests (unit + TimescaleDB integration via testcontainers)
+        run: pytest -v --cov=app --cov-report=term
 
   frontend:
     runs-on: ubuntu-latest
