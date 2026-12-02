@@ -1,0 +1,50 @@
+{
+  "uid": "streampulse-ingest",
+  "title": "StreamPulse — Ingest Health",
+  "tags": ["streampulse", "ingest"],
+  "timezone": "browser",
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ingested Events / sec",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 minute', received_at) AS time, COUNT(*)::double precision / 60.0 AS events_per_sec FROM playback_events WHERE $__timeFilter(received_at) GROUP BY time ORDER BY time;",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Ingest Lag (received_at - client_ts) p95 (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 minute', received_at) AS time, percentile_cont(0.95) WITHIN GROUP (ORDER BY (EXTRACT(EPOCH FROM received_at) * 1000.0 - client_ts)) AS lag_p95_ms FROM playback_events WHERE $__timeFilter(received_at) GROUP BY time ORDER BY time;",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Events by Type",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 minute', received_at) AS time, event_type, COUNT(*) AS count FROM playback_events WHERE $__timeFilter(received_at) GROUP BY time, event_type ORDER BY time;",
+          "format": "time_series"
+        }
+      ]
+    }
+  ]
+}

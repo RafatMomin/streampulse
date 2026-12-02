@@ -1,0 +1,18 @@
+apiVersion: 1
+
+datasources:
+  - name: StreamPulse TimescaleDB
+    type: postgres
+    uid: streampulse-pg
+    access: proxy
+    url: timescaledb:5432
+    database: ${POSTGRES_DB:-streampulse}
+    user: ${POSTGRES_USER:-streampulse}
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD:-streampulse_dev_password}
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: true
+    isDefault: true
+    editable: true

@@ -1,0 +1,89 @@
+{
+  "uid": "streampulse-noc",
+  "title": "StreamPulse — NOC Wall",
+  "tags": ["streampulse", "qoe", "noc"],
+  "timezone": "browser",
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Concurrent Viewers (30s)",
+      "type": "stat",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) AS concurrent_viewers FROM sessions WHERE last_heartbeat_at >= NOW() - INTERVAL '30 seconds';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Avg QoE Score (0-100)",
+      "type": "stat",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT ROUND(AVG(qoe_score)::numeric, 1) AS qoe_score FROM sessions WHERE $__timeFilter(started_at);",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "VST p95 (ms)",
+      "type": "stat",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT ROUND((percentile_cont(0.95) WITHIN GROUP (ORDER BY startup_time_ms))::numeric, 0) AS vst_p95_ms FROM sessions WHERE $__timeFilter(started_at) AND startup_time_ms IS NOT NULL;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Rebuffer Ratio (%)",
+      "type": "stat",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT ROUND((COALESCE(SUM(stall_time_ms)::double precision / NULLIF(SUM(playing_time_ms + stall_time_ms), 0), 0) * 100)::numeric, 2) AS rebuffer_pct FROM sessions WHERE $__timeFilter(started_at);",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Rebuffer Ratio by CDN (%)",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 5 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 minute', started_at) AS time, cdn, COALESCE(SUM(stall_time_ms)::double precision / NULLIF(SUM(playing_time_ms + stall_time_ms), 0), 0) * 100 AS rebuffer_pct FROM sessions WHERE $__timeFilter(started_at) GROUP BY time, cdn ORDER BY time;",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "QoE Score by CDN",
+      "type": "timeseries",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 5 },
+      "datasource": { "type": "postgres", "uid": "streampulse-pg" },
+      "targets": [
+        {
+          "rawSql": "SELECT time_bucket('1 minute', started_at) AS time, cdn, AVG(qoe_score) AS qoe_score FROM sessions WHERE $__timeFilter(started_at) GROUP BY time, cdn ORDER BY time;",
+          "format": "time_series"
+        }
+      ]
+    }
+  ]
+}
