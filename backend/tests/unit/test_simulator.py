@@ -1,11 +1,12 @@
 """Unit tests for simulator ABR ladder, personas, and scenario YAML configs."""
 
 import random
-from pathlib import Path
 
 import yaml
+
 from simulator.abr import ABR_LADDER, select_rendition
 from simulator.personas import sample_persona
+from simulator.runner import SCENARIOS_DIR, FaultSpec, scale_fault_windows
 
 
 def test_abr_steps_down_on_low_bandwidth() -> None:
@@ -29,7 +30,9 @@ def test_sample_persona_has_valid_pairings() -> None:
 
 
 def test_all_scenario_yamls_valid() -> None:
-    scenarios_dir = Path(__file__).resolve().parents[3] / "simulator" / "scenarios"
+    # Use the simulator's own constant: the repo and container layouts differ, so counting
+    # parent directories from this file breaks inside the API image.
+    scenarios_dir = SCENARIOS_DIR
     names = {p.stem for p in scenarios_dir.glob("*.yaml")}
     expected = {
         "baseline",
@@ -44,3 +47,17 @@ def test_all_scenario_yamls_valid() -> None:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert "name" in data
         assert "default_viewers" in data
+
+
+def test_fault_windows_are_compressed_for_short_runs() -> None:
+    fault = FaultSpec(id="f", start_sec=60, end_sec=210, match={"cdn": "cdn-b"})
+    scale_fault_windows([fault], run_seconds=120, design_seconds=300)
+    assert (fault.start_sec, fault.end_sec) == (24.0, 84.0)
+    assert fault.applies_to({"cdn": "cdn-b"}, 30.0)
+    assert not fault.applies_to({"cdn": "cdn-a"}, 30.0)
+
+
+def test_fault_windows_unchanged_for_full_length_runs() -> None:
+    fault = FaultSpec(id="f", start_sec=60, end_sec=210, match={})
+    scale_fault_windows([fault], run_seconds=300, design_seconds=300)
+    assert (fault.start_sec, fault.end_sec) == (60, 210)

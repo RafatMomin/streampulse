@@ -48,6 +48,20 @@ class FaultSpec:
         return all(context.get(k) == v for k, v in self.match.items())
 
 
+def scale_fault_windows(faults: list[FaultSpec], run_seconds: float, design_seconds: float) -> None:
+    """Compress fault windows when a run is shorter than the scenario was designed for.
+
+    Without this, a 120 s run of a 300 s scenario whose fault starts at 60 s would still work,
+    but a 20 s run would never reach the fault window and the scenario would be fault-free.
+    """
+    if design_seconds <= 0 or run_seconds >= design_seconds:
+        return
+    scale = run_seconds / design_seconds
+    for f in faults:
+        f.start_sec *= scale
+        f.end_sec *= scale
+
+
 class EventBatcher:
     """Thread-safe async event batcher with size/time flush and retry backoff."""
 
@@ -366,6 +380,7 @@ async def run_simulation(
     dur_sec = duration or int(scenario.get("default_duration_seconds", 180))
     ramp_sec = ramp_up if ramp_up is not None else int(scenario.get("ramp_up_seconds", 15))
     faults = [FaultSpec(**f) for f in scenario.get("faults", [])]
+    scale_fault_windows(faults, dur_sec, float(scenario.get("default_duration_seconds", dur_sec)))
 
     started_utc = datetime.now(UTC)
     sim_start = time.monotonic()
